@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retirement Calculator — Bloomsbury Associates</title>
+  <meta name="description" content="Illustrative retirement income. Not financial advice." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&amp;display=swap" rel="stylesheet" />
+  <link rel="icon" href="assets/icon.jpg" type="image/jpeg" />
+  <link rel="apple-touch-icon" href="assets/icon.jpg" />
+  <link rel="stylesheet" href="assets/bloomsbury-calc.css" />
+</head>
+<body>
+  <a href="#main" class="bb-skip-link">Skip to main content</a>
+  <header class="bb-topbar">
+    <a class="bb-brandmark" href="https://bloomsbury.co.nz/" target="_blank" rel="noopener" aria-label="Bloomsbury Associates — home">
+      <img class="bb-logo-bar bb-logo--screen" src="../.brokercheck/assets/Logo%20Reversed.png" alt="Bloomsbury Associates" decoding="async" />
+      <img class="bb-logo-bar bb-logo--print" src="../.brokercheck/assets/Logo%20Reg.jpg" alt="" decoding="async" aria-hidden="true" />
+    </a>
+  </header>
+
+  <main class="bb-shell" id="main">
+    <section class="bb-hero">
+      <h1>Retirement Calculator</h1>
+      <p>
+        Enter your information to discover your annual income in retirement.
+      </p>
+    </section>
+
+    <div class="bb-calc-layout">
+      <div class="bb-calc-inputs">
+        <div class="bb-card">
+          <h2>Inputs</h2>
+          <div class="bb-grid">
+            <div class="bb-field">
+              <label for="r_age">Current age</label>
+              <input id="r_age" type="number" min="18" max="100" step="1" value="45" />
+            </div>
+            <div class="bb-field">
+              <label for="r_ret_age">Retirement age</label>
+              <input id="r_ret_age" type="number" min="40" max="85" step="1" value="65" />
+            </div>
+            <div class="bb-field">
+              <label for="r_cur">Current retirement savings ($)</label>
+              <input id="r_cur" type="number" min="0" step="1000" value="180000" />
+            </div>
+            <div class="bb-field">
+              <label for="r_mo">Current monthly savings ($)</label>
+              <input id="r_mo" type="number" min="0" step="50" value="800" />
+            </div>
+            <div class="bb-field">
+              <label for="r_rb">Expected annual return %</label>
+              <input id="r_rb" type="number" step="0.1" value="5" />
+            </div>
+            <div class="bb-field bb-field--checkbox">
+              <label class="bb-check-label" for="r_real">
+                <input id="r_real" type="checkbox" />
+                <span>Adjust for inflation (2% p.a.)</span>
+              </label>
+            </div>
+          </div>
+          <div class="bb-actions">
+            <button type="button" class="bb-btn bb-btn--primary" id="btn-ret">Generate results</button>
+            <button type="button" class="bb-btn bb-btn--print bb-no-print" id="btn-print-ret" aria-label="Print this page">Print summary</button>
+          </div>
+        </div>
+      </div>
+      <div class="bb-calc-results-wrap">
+        <div id="out-ret" class="bb-results" hidden aria-live="polite" aria-atomic="true">
+          <h3>Results</h3>
+          <div class="bb-kpi" id="ret-spend"></div>
+          <div class="bb-row-kpis">
+            <div class="bb-kpi" id="ret-lump"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div data-bb-trust-mount="1"></div>
+
+    <p class="bb-foot">
+      <a href="https://bloomsbury.co.nz/">bloomsbury.co.nz</a> · Wellington, New Zealand
+    </p>
+  </main>
+
+  <script src="assets/email-gate.js"></script>
+  <script src="assets/trust-mount.js"></script>
+  <script>
+    (function () {
+      var PAGE_ID = 'retirement';
+
+      function nz(n) {
+        var x = Number(n);
+        if (!isFinite(x)) return '—';
+        return x.toLocaleString('en-NZ', { maximumFractionDigits: 0 });
+      }
+
+      function nzDec(n, d) {
+        var x = Number(n);
+        if (!isFinite(x)) return '—';
+        return x.toLocaleString('en-NZ', { minimumFractionDigits: d, maximumFractionDigits: d });
+      }
+
+      function fvMonthly(pv, pmt, annualRate, years) {
+        var n = Math.max(0, Math.round(Number(years) * 12));
+        if (n === 0) return Number(pv) || 0;
+        var i = Math.pow(1 + Number(annualRate), 1 / 12) - 1;
+        var p = Number(pv) || 0;
+        var m = Number(pmt) || 0;
+        if (Math.abs(i) < 1e-12) return p + m * n;
+        return p * Math.pow(1 + i, n) + m * ((Math.pow(1 + i, n) - 1) / i);
+      }
+
+      function realRate(nominalPct, inflPct) {
+        var n = Number(nominalPct) / 100;
+        var f = Number(inflPct) / 100;
+        if (f <= -0.9999) return n;
+        return (1 + n) / (1 + f) - 1;
+      }
+
+      function levelAnnualSpendFromLump(lump, annualRate, yearsDraw) {
+        var y = Math.max(0, Number(yearsDraw));
+        var r = Number(annualRate);
+        var l = Number(lump) || 0;
+        if (y <= 0) return 0;
+        if (l <= 0) return 0;
+        if (Math.abs(r) < 1e-12) return l / y;
+        return (l * r) / (1 - Math.pow(1 + r, -y));
+      }
+
+      function runRetirement() {
+        var age = parseFloat(document.getElementById('r_age').value);
+        var retAge = parseFloat(document.getElementById('r_ret_age').value);
+        var cur = parseFloat(document.getElementById('r_cur').value) || 0;
+        var mo = parseFloat(document.getElementById('r_mo').value) || 0;
+        var rbPct = parseFloat(document.getElementById('r_rb').value) || 0;
+        var useReal = document.getElementById('r_real').checked;
+        var inflPctFixed = 2;
+
+        var yearsToRet = Math.max(0, retAge - age);
+        var yearsDraw = Math.max(0, 90 - retAge);
+        var rb = rbPct / 100;
+        var rateEff = useReal ? realRate(rbPct, inflPctFixed) : rb;
+
+        var lump = fvMonthly(cur, mo, rateEff, yearsToRet);
+        var spend = yearsDraw > 0 ? levelAnnualSpendFromLump(lump, rateEff, yearsDraw) : 0;
+
+        document.getElementById('ret-spend').innerHTML =
+          yearsDraw > 0
+            ? '$' +
+              nz(spend) +
+              ' <span class="bb-per-annum">per annum</span>' +
+              '<small>Annual retirement spending from age ' +
+              nzDec(retAge, 0) +
+              ' to age 90 (' +
+              nzDec(yearsDraw, 0) +
+              ' years).</small>' +
+              '<small>Excluding NZ Superannuation.</small>'
+            : '—<small>Set retirement below 90.</small>';
+        document.getElementById('ret-lump').innerHTML =
+          '$' + nz(lump) + '<small>Savings balance at retirement.</small>';
+        document.getElementById('out-ret').hidden = false;
+      }
+
+      document.getElementById('btn-ret').addEventListener('click', function () {
+        window.bbRunWithEmailGate(PAGE_ID, runRetirement);
+      });
+      document.getElementById('btn-print-ret').addEventListener('click', function () {
+        window.print();
+      });
+    })();
+  </script>
+</body>
+</html>

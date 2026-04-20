@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Budget snapshot — Bloomsbury Associates</title>
+  <meta name="description" content="Monthly income and expense snapshot. Not financial advice." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&amp;display=swap" rel="stylesheet" />
+  <link rel="icon" href="assets/icon.jpg" type="image/jpeg" />
+  <link rel="apple-touch-icon" href="assets/icon.jpg" />
+  <link rel="stylesheet" href="assets/bloomsbury-calc.css" />
+</head>
+<body>
+  <a href="#main" class="bb-skip-link">Skip to main content</a>
+  <header class="bb-topbar">
+    <a class="bb-brandmark" href="https://bloomsbury.co.nz/" target="_blank" rel="noopener" aria-label="Bloomsbury Associates — home">
+      <img class="bb-logo-bar bb-logo--screen" src="../.brokercheck/assets/Logo%20Reversed.png" alt="Bloomsbury Associates" decoding="async" />
+      <img class="bb-logo-bar bb-logo--print" src="../.brokercheck/assets/Logo%20Reg.jpg" alt="" decoding="async" aria-hidden="true" />
+    </a>
+  </header>
+
+  <main class="bb-shell" id="main">
+    <section class="bb-hero">
+      <h1>Budget snapshot</h1>
+      <p>
+        <strong>Monthly</strong> income and expenses. Pre-filled values are <strong>SAMPLE</strong> data. Stays in your browser.
+      </p>
+    </section>
+
+    <div class="bb-calc-layout">
+      <div class="bb-calc-inputs">
+        <div class="bb-card">
+          <h2>Monthly income</h2>
+          <div class="bb-grid">
+            <div class="bb-field">
+              <label for="in_salary">Salary / wages (after tax)</label>
+              <input id="in_salary" type="number" min="0" step="100" value="8500" />
+            </div>
+            <div class="bb-field">
+              <label for="in_other">Other income</label>
+              <input id="in_other" type="number" min="0" step="50" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <div class="bb-card">
+          <h2>Monthly expenses</h2>
+          <div class="bb-grid">
+            <div class="bb-field"><label for="ex_home">Housing (rent / mortgage)</label><input id="ex_home" type="number" min="0" step="50" value="2800" /></div>
+            <div class="bb-field"><label for="ex_util">Utilities &amp; internet</label><input id="ex_util" type="number" min="0" step="10" value="350" /></div>
+            <div class="bb-field"><label for="ex_food">Groceries &amp; household</label><input id="ex_food" type="number" min="0" step="50" value="900" /></div>
+            <div class="bb-field"><label for="ex_trans">Transport</label><input id="ex_trans" type="number" min="0" step="20" value="450" /></div>
+            <div class="bb-field"><label for="ex_ins">Insurance (non-KiwiSaver)</label><input id="ex_ins" type="number" min="0" step="10" value="220" /></div>
+            <div class="bb-field"><label for="ex_child">Children &amp; education</label><input id="ex_child" type="number" min="0" step="20" value="0" /></div>
+            <div class="bb-field"><label for="ex_health">Health &amp; medical</label><input id="ex_health" type="number" min="0" step="10" value="80" /></div>
+            <div class="bb-field"><label for="ex_ent">Discretionary / dining / leisure</label><input id="ex_ent" type="number" min="0" step="20" value="600" /></div>
+            <div class="bb-field"><label for="ex_save">Savings &amp; investments (transfers out)</label><input id="ex_save" type="number" min="0" step="50" value="1200" /></div>
+            <div class="bb-field"><label for="ex_other">Other / miscellaneous</label><input id="ex_other" type="number" min="0" step="20" value="200" /></div>
+          </div>
+          <div class="bb-actions">
+            <button type="button" class="bb-btn bb-btn--primary" id="btn-budget">Generate results</button>
+            <button type="button" class="bb-btn bb-btn--print bb-no-print" id="btn-print-budget" aria-label="Print this page">Print summary</button>
+          </div>
+        </div>
+      </div>
+      <div class="bb-calc-results-wrap">
+        <div id="out-budget" class="bb-results" hidden aria-live="polite" aria-atomic="true">
+          <h3>Monthly summary</h3>
+          <div class="bb-row-kpis">
+            <div class="bb-kpi" id="b-in"></div>
+            <div class="bb-kpi" id="b-ex"></div>
+            <div class="bb-kpi" id="b-sur"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div data-bb-trust-mount="1"></div>
+
+    <p class="bb-foot"><a href="https://bloomsbury.co.nz/">bloomsbury.co.nz</a> · Wellington, New Zealand</p>
+  </main>
+
+  <script src="assets/email-gate.js"></script>
+  <script src="assets/trust-mount.js"></script>
+  <script>
+    (function () {
+      var PAGE_ID = 'budget';
+
+      function v(id) {
+        return parseFloat(document.getElementById(id).value) || 0;
+      }
+
+      function nz(n) {
+        return (Number(n) || 0).toLocaleString('en-NZ', { maximumFractionDigits: 0 });
+      }
+
+      function run() {
+        var inc = v('in_salary') + v('in_other');
+        var exp =
+          v('ex_home') + v('ex_util') + v('ex_food') + v('ex_trans') + v('ex_ins') +
+          v('ex_child') + v('ex_health') + v('ex_ent') + v('ex_save') + v('ex_other');
+        var sur = inc - exp;
+
+        document.getElementById('b-in').innerHTML = '$' + nz(inc) + '<small>Total income</small>';
+        document.getElementById('b-ex').innerHTML = '$' + nz(exp) + '<small>Total expenses</small>';
+        var label = sur >= 0 ? 'Monthly surplus' : 'Monthly shortfall';
+        document.getElementById('b-sur').innerHTML = '$' + nz(Math.abs(sur)) + '<small>' + label + '</small>';
+        document.getElementById('out-budget').hidden = false;
+      }
+
+      document.getElementById('btn-budget').addEventListener('click', function () {
+        window.bbRunWithEmailGate(PAGE_ID, run);
+      });
+      document.getElementById('btn-print-budget').addEventListener('click', function () {
+        window.print();
+      });
+    })();
+  </script>
+</body>
+</html>

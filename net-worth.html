@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Net worth — Bloomsbury Associates</title>
+  <meta name="description" content="Assets minus liabilities snapshot. Not financial advice." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&amp;display=swap" rel="stylesheet" />
+  <link rel="icon" href="assets/icon.jpg" type="image/jpeg" />
+  <link rel="apple-touch-icon" href="assets/icon.jpg" />
+  <link rel="stylesheet" href="assets/bloomsbury-calc.css" />
+</head>
+<body>
+  <a href="#main" class="bb-skip-link">Skip to main content</a>
+  <header class="bb-topbar">
+    <a class="bb-brandmark" href="https://bloomsbury.co.nz/" target="_blank" rel="noopener" aria-label="Bloomsbury Associates — home">
+      <img class="bb-logo-bar bb-logo--screen" src="../.brokercheck/assets/Logo%20Reversed.png" alt="Bloomsbury Associates" decoding="async" />
+      <img class="bb-logo-bar bb-logo--print" src="../.brokercheck/assets/Logo%20Reg.jpg" alt="" decoding="async" aria-hidden="true" />
+    </a>
+  </header>
+
+  <main class="bb-shell" id="main">
+    <section class="bb-hero">
+      <h1>Net worth</h1>
+      <p>
+        <strong>Assets</strong> minus <strong>liabilities</strong>. Pre-filled values are <strong>SAMPLE</strong> data.
+      </p>
+    </section>
+
+    <div class="bb-calc-layout">
+      <div class="bb-calc-inputs">
+        <div class="bb-card">
+          <h2>Assets ($)</h2>
+          <div class="bb-grid">
+            <div class="bb-field"><label for="a_home">Home</label><input id="a_home" type="number" min="0" step="1000" value="920000" /></div>
+            <div class="bb-field"><label for="a_prop">Other properties</label><input id="a_prop" type="number" min="0" step="1000" value="0" /></div>
+            <div class="bb-field"><label for="a_ks">KiwiSaver</label><input id="a_ks" type="number" min="0" step="500" value="145000" /></div>
+            <div class="bb-field"><label for="a_inv">Other investments / portfolios</label><input id="a_inv" type="number" min="0" step="500" value="85000" /></div>
+            <div class="bb-field"><label for="a_save">Bank savings &amp; term deposits</label><input id="a_save" type="number" min="0" step="500" value="25000" /></div>
+            <div class="bb-field"><label for="a_biz">Business value (if applicable)</label><input id="a_biz" type="number" min="0" step="1000" value="0" /></div>
+            <div class="bb-field"><label for="a_veh">Vehicles</label><input id="a_veh" type="number" min="0" step="500" value="18000" /></div>
+            <div class="bb-field"><label for="a_other">Other assets</label><input id="a_other" type="number" min="0" step="500" value="12000" /></div>
+          </div>
+        </div>
+
+        <div class="bb-card">
+          <h2>Liabilities ($)</h2>
+          <div class="bb-grid">
+            <div class="bb-field"><label for="l_mort">Mortgage(s)</label><input id="l_mort" type="number" min="0" step="1000" value="410000" /></div>
+            <div class="bb-field"><label for="l_pers">Personal loan</label><input id="l_pers" type="number" min="0" step="100" value="0" /></div>
+            <div class="bb-field"><label for="l_car">Vehicle finance</label><input id="l_car" type="number" min="0" step="100" value="9000" /></div>
+            <div class="bb-field"><label for="l_stud">Student loan (if counting)</label><input id="l_stud" type="number" min="0" step="500" value="0" /></div>
+            <div class="bb-field"><label for="l_cc">Credit cards / revolving</label><input id="l_cc" type="number" min="0" step="50" value="1200" /></div>
+            <div class="bb-field"><label for="l_hp">Hire purchase / BNPL balances</label><input id="l_hp" type="number" min="0" step="50" value="0" /></div>
+            <div class="bb-field"><label for="l_biz">Business debt</label><input id="l_biz" type="number" min="0" step="500" value="0" /></div>
+            <div class="bb-field"><label for="l_other">Other liabilities</label><input id="l_other" type="number" min="0" step="100" value="0" /></div>
+          </div>
+          <div class="bb-actions">
+            <button type="button" class="bb-btn bb-btn--primary" id="btn-nw">Generate results</button>
+            <button type="button" class="bb-btn bb-btn--print bb-no-print" id="btn-print-nw" aria-label="Print this page">Print summary</button>
+          </div>
+        </div>
+      </div>
+      <div class="bb-calc-results-wrap">
+        <div id="out-nw" class="bb-results" hidden aria-live="polite" aria-atomic="true">
+          <h3>Net position</h3>
+          <div class="bb-kpi" id="nw-total"></div>
+          <div class="bb-row-kpis">
+            <div class="bb-kpi" id="nw-a"></div>
+            <div class="bb-kpi" id="nw-l"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div data-bb-trust-mount="1"></div>
+
+    <p class="bb-foot"><a href="https://bloomsbury.co.nz/">bloomsbury.co.nz</a> · Wellington, New Zealand</p>
+  </main>
+
+  <script src="assets/email-gate.js"></script>
+  <script src="assets/trust-mount.js"></script>
+  <script>
+    (function () {
+      var PAGE_ID = 'networth';
+
+      function v(id) {
+        return parseFloat(document.getElementById(id).value) || 0;
+      }
+
+      function nz(n) {
+        return (Number(n) || 0).toLocaleString('en-NZ', { maximumFractionDigits: 0 });
+      }
+
+      function run() {
+        var assets =
+          v('a_home') + v('a_prop') + v('a_ks') + v('a_inv') + v('a_save') + v('a_biz') + v('a_veh') + v('a_other');
+        var liab =
+          v('l_mort') + v('l_pers') + v('l_car') + v('l_stud') + v('l_cc') + v('l_hp') + v('l_biz') + v('l_other');
+        var net = assets - liab;
+
+        document.getElementById('nw-total').innerHTML =
+          '$' + nz(net) + '<small>Net</small>';
+        document.getElementById('nw-a').innerHTML = '$' + nz(assets) + '<small>Assets</small>';
+        document.getElementById('nw-l').innerHTML = '$' + nz(liab) + '<small>Liabilities</small>';
+        document.getElementById('out-nw').hidden = false;
+      }
+
+      document.getElementById('btn-nw').addEventListener('click', function () {
+        window.bbRunWithEmailGate(PAGE_ID, run);
+      });
+      document.getElementById('btn-print-nw').addEventListener('click', function () {
+        window.print();
+      });
+    })();
+  </script>
+</body>
+</html>
